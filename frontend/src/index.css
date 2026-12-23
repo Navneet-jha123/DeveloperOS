@@ -1,0 +1,22 @@
+/* Entry stylesheet: tokens first, then base, layout, components, screens.
+   Order matters — later files may override earlier defaults.
+
+   One design system, in dependency order:
+     tokens    the only place colours, spacing and durations are defined
+     base      reset, typography, form controls
+     layout    shell and page scaffolding
+     components  reusable primitives (button, card, badge, dialog, …)
+     screens   screen-specific composition
+     cinematic atmosphere, glass, motion, shell material
+     core      the AI core (its own sheet: it is the most complex element)
+     screens-cinematic  refinements that only exist in the redesign
+*/
+
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/layout.css";
+@import "./styles/components.css";
+@import "./styles/screens.css";
+@import "./styles/cinematic.css";
+@import "./styles/core.css";
+@import "./styles/cinematic-screens.css";

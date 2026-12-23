@@ -1,0 +1,131 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments (the real one lives outside this repo, but be safe)
+venv/
+.venv/
+env/
+ENV/
+
+# Testing / tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Environment and secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials/
+
+# Databases and sidecars. The live DB lives outside the repo; this is a guard.
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+data/*
+!data/.gitkeep
+
+# Backups, snapshots and generated artefacts.
+# These folders live inside the Dropbox sync area, so they are ignored by Git
+# as well as by the source tree.
+backups/*
+!backups/.gitkeep
+snapshots/*
+!snapshots/.gitkeep
+exports/*
+!exports/.gitkeep
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# Logs and temp
+*.log
+logs/
+tmp/
+*.tmp
+*.partial
+
+# Node / frontend (Phase 6)
+node_modules/
+dist/
+.vite/
+.next/
+*.tsbuildinfo
+
+# Rust / Tauri (Phase 6)
+target/
+
+# Android (Phase 6)
+.gradle/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Media — never commit generated media
+*.mp4
+*.mkv
+*.mov
+*.wav
+*.flac
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store
+$RECYCLE.BIN/
+
+# Editor
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.db*
+*.sqlite*
+*.log
+*.zip
+*.csv
+*.xlsx
+*.pdf
+*.wav
+*.mp3
+*.mp4
+*.onnx
+*.safetensors
+*.pt
+*.bin
+*.exe
+*.tsbuildinfo
+.idea/
+.vscode/
+developeros-browser-*/
+.qa-*/
+chrome-profile/

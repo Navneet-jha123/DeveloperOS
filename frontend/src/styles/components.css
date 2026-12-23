@@ -1,0 +1,927 @@
+/* ==========================================================================
+   Components
+   Every primitive used by a screen. Deliberately small vocabulary: button,
+   badge, card, panel, table, dialog, toast, empty state, skeleton, meter.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 7px 13px;
+  min-height: 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn svg {
+  flex: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  box-shadow: var(--shadow-1);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--accent-press);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn-quiet {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.btn-ok {
+  background: var(--ok-soft);
+  border-color: rgba(62, 207, 142, 0.32);
+  color: var(--ok);
+}
+
+.btn-ok:hover:not(:disabled) {
+  background: rgba(62, 207, 142, 0.2);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  border-color: rgba(239, 107, 107, 0.32);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(239, 107, 107, 0.2);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-sm {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: var(--fs-xs);
+  border-radius: var(--r-xs);
+}
+
+.btn-lg {
+  min-height: 40px;
+  padding: 9px 18px;
+  font-size: var(--fs-md);
+}
+
+.btn-icon {
+  padding: 0;
+  width: 34px;
+  min-height: 34px;
+}
+
+.btn-icon.btn-sm {
+  width: 28px;
+  min-height: 28px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Loading state: a small ring that replaces the label without a layout jump. */
+.btn[data-loading="true"] {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.btn[data-loading="true"]::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  color: var(--text);
+  animation: spin 640ms linear infinite;
+}
+
+.btn-primary[data-loading="true"]::after {
+  color: var(--on-accent);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------ badges */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1.5px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.badge[data-tone="ok"] {
+  background: var(--ok-soft);
+  border-color: rgba(62, 207, 142, 0.28);
+  color: var(--ok);
+}
+.badge[data-tone="warn"] {
+  background: var(--warn-soft);
+  border-color: rgba(224, 176, 74, 0.28);
+  color: var(--warn);
+}
+.badge[data-tone="danger"] {
+  background: var(--danger-soft);
+  border-color: rgba(239, 107, 107, 0.28);
+  color: var(--danger);
+}
+.badge[data-tone="info"] {
+  background: var(--cyan-soft);
+  border-color: rgba(52, 200, 222, 0.28);
+  color: var(--cyan);
+}
+.badge[data-tone="accent"] {
+  background: var(--accent-soft);
+  border-color: rgba(124, 92, 255, 0.3);
+  color: var(--accent-hover);
+}
+.badge[data-tone="idle"] {
+  background: var(--idle-soft);
+  border-color: var(--border-strong);
+  color: var(--idle);
+}
+
+.badge-plain::before {
+  display: none;
+}
+
+/* A live dot, used only where something is genuinely in flight. */
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.pulse-dot[data-live="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0;
+  animation: pulse-ring 2s var(--ease-out) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.6);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* ------------------------------------------------------------------- cards */
+
+.card {
+  position: relative;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+
+.card-pad {
+  padding: var(--sp-5);
+}
+
+.card-hover:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-1px);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.card-head-tight {
+  padding-bottom: var(--sp-3);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  color: var(--text);
+}
+
+.card-subtitle {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.card-body {
+  padding: var(--sp-5);
+}
+
+.card-body-tight {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.card-foot {
+  padding: var(--sp-3) var(--sp-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface-inset);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+
+/* A card that is actively executing gets a hairline accent ring, static. */
+.card[data-active="true"] {
+  border-color: var(--border-accent);
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 1px var(--accent-softer) inset;
+}
+
+/* ------------------------------------------------------------------- lists */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.list-item:first-child {
+  border-top: 0;
+}
+
+.list-item:hover {
+  background: var(--surface-2);
+}
+
+.list-item[data-interactive="true"] {
+  cursor: pointer;
+}
+
+.list-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.list-item-title {
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.list-item-meta {
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.list-item-trail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* ------------------------------------------------------------------ tables */
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--r-lg);
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+table.data thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px var(--sp-4);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+table.data tbody td {
+  padding: 10px var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-soft);
+  vertical-align: middle;
+}
+
+table.data tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+table.data tbody tr {
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+table.data tbody tr:hover {
+  background: var(--surface-2);
+}
+
+table.data td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Below the tablet breakpoint a table becomes a stack of labelled cards, which
+   is the only way to avoid horizontal scrolling on a phone. */
+@media (max-width: 760px) {
+  table.data thead {
+    display: none;
+  }
+  table.data,
+  table.data tbody,
+  table.data tr,
+  table.data td {
+    display: block;
+    width: 100%;
+  }
+  table.data tbody tr {
+    padding: var(--sp-3) var(--sp-4);
+    border-bottom: 1px solid var(--border);
+  }
+  table.data tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+  }
+  table.data tbody td::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: var(--fs-2xs);
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  table.data td.num {
+    text-align: right;
+  }
+}
+
+/* -------------------------------------------------------------- empty states */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-8) var(--sp-5);
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--faint);
+  margin-bottom: var(--sp-1);
+}
+
+.empty-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.empty-body {
+  font-size: var(--fs-xs);
+  max-width: 42ch;
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------- skeleton */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--r-xs);
+  color: transparent;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.045),
+    transparent
+  );
+  animation: shimmer 1.5s var(--ease-in-out) infinite;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-line {
+  height: 10px;
+  margin: 6px 0;
+}
+
+/* ------------------------------------------------------------------ dialogs */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 5, 8, 0.62);
+  backdrop-filter: blur(3px);
+  animation: fade-in var(--dur-2) var(--ease-out);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 14vh;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+  animation: dialog-in var(--dur-2) var(--ease-out);
+}
+
+.dialog-lg {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-title {
+  flex: 1 1 auto;
+  font-size: var(--fs-md);
+  font-weight: 620;
+}
+
+.dialog-body {
+  padding: var(--sp-5);
+  overflow-y: auto;
+}
+
+.dialog-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface-inset);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px) scale(0.985);
+  }
+}
+
+/* Mobile: the dialog becomes a bottom sheet, which is reachable with a thumb. */
+@media (max-width: 640px) {
+  .dialog {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    max-height: 86dvh;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    animation: sheet-in var(--dur-2) var(--ease-out);
+  }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------- toasts */
+
+.toast-stack {
+  position: fixed;
+  z-index: 70;
+  right: var(--sp-5);
+  bottom: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-left-width: 3px;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+  animation: toast-in var(--dur-3) var(--ease-out);
+}
+
+.toast[data-tone="ok"] {
+  border-left-color: var(--ok);
+}
+.toast[data-tone="warn"] {
+  border-left-color: var(--warn);
+}
+.toast[data-tone="danger"] {
+  border-left-color: var(--danger);
+}
+.toast[data-tone="info"] {
+  border-left-color: var(--cyan);
+}
+
+.toast-close {
+  flex: none;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 0 0 var(--sp-2);
+  line-height: 1;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .toast-stack {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: calc(var(--sp-3) + 56px);
+    width: auto;
+  }
+}
+
+/* --------------------------------------------------------------- code block */
+
+.code-block {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+  color: var(--text-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 320px;
+  overflow-y: auto;
+  tab-size: 2;
+}
+
+.code-inline {
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------- key/value pairs */
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.4fr) 1fr;
+  gap: 6px var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.kv dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.kv dd {
+  margin: 0;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .kv {
+    grid-template-columns: 1fr;
+    gap: 1px var(--sp-4);
+  }
+  .kv dd {
+    margin-bottom: var(--sp-2);
+  }
+}
+
+/* ------------------------------------------------------------------ meters
+   A meter's width is set inline from real data. These rules add the "draw in"
+   reveal: on first paint the fill grows from zero to its real width, then any
+   later width change animates normally. Both are suppressed under reduced
+   motion. transform-origin is left, so nothing is painted outside the track. */
+
+.meter {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: meter-draw var(--dur-5) var(--ease-out) backwards;
+  transition: width var(--dur-3) var(--ease-out);
+}
+
+@keyframes meter-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.meter-fill[data-tone="ok"] {
+  background: var(--ok);
+}
+.meter-fill[data-tone="warn"] {
+  background: var(--warn);
+}
+.meter-fill[data-tone="danger"] {
+  background: var(--danger);
+}
+.meter-fill[data-tone="info"] {
+  background: var(--cyan);
+}
+
+/* --------------------------------------------------------- segmented tabs */
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.segmented button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+}
+
+/* --------------------------------------------------------------- tooltips */
+
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 80;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: fade-in var(--dur-1) var(--ease-out);
+}
+
+/* ------------------------------------------------------------ animation kit */
+
+.enter {
+  animation: enter var(--dur-3) var(--ease-out) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.stagger > * {
+  animation: enter var(--dur-3) var(--ease-out) both;
+}
+
+.stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 35ms;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 70ms;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 105ms;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 140ms;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 175ms;
+}

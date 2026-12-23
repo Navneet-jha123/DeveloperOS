@@ -1,0 +1,814 @@
+/* ==========================================================================
+   Cinematic layer
+   --------------------------------------------------------------------------
+   Loaded after the base sheets. Two rules keep this honest:
+
+   1. Structure belongs to the components; this file changes appearance.
+      Nothing here is load-bearing for layout or behaviour.
+   2. `backdrop-filter` is the expensive half of "glass". It is used ONLY on
+      floating chrome (sidebar, topbar, tab-bar, dialogs, palette, boot). Cards
+      get a simulated glass treatment (gradient + inner hairline + border beam),
+      which costs a fraction of a blur stack.
+
+   The AI core has its own sheet (core.css). Do not add .aicore rules here.
+   ========================================================================== */
+
+/* Registered so a conic gradient can be animated smoothly. Chrome/Edge support
+   this; elsewhere the beam stays static, which is still correct, just still. */
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ------------------------------------------------------------------ tokens */
+
+/* Tokens unique to the cinematic layer live here. Shared colors, durations,
+   type, spacing, easing and layout values have one owner: tokens.css. */
+
+:root {
+  /* Spectrum additions: blue and violet link the accent to the cyan signal. */
+  --blue: #4d7cff;
+  --blue-soft: rgba(77, 124, 255, 0.14);
+
+  /* Glass recipe, shared by every surface. */
+  --glass-1: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.018) 34%,
+    rgba(255, 255, 255, 0.004) 100%
+  );
+  --glass-2: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(255, 255, 255, 0.022) 40%,
+    rgba(255, 255, 255, 0.004) 100%
+  );
+  --glass-edge: rgba(255, 255, 255, 0.085);
+  --glass-edge-strong: rgba(255, 255, 255, 0.14);
+
+  /* Luminous borders and ambient light. */
+  --glow-accent: 0 0 0 1px rgba(124, 92, 255, 0.22), 0 0 28px -6px rgba(124, 92, 255, 0.55);
+  --glow-cyan: 0 0 0 1px rgba(53, 208, 232, 0.2), 0 0 26px -8px rgba(53, 208, 232, 0.5);
+
+  --shadow-float: 0 18px 44px -18px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--glass-edge);
+
+  /* Motion tiers (durations themselves live in tokens.css):
+       --dur-1 / --dur-2  fast feedback (hover, press, focus)
+       --dur-3 / --dur-4  transitions (panels, pages, dialogs)
+       --dur-5            slow ambient and state changes */
+}
+
+:root[data-theme="light"] {
+  --blue: #2f5fe0;
+  --blue-soft: rgba(47, 95, 224, 0.1);
+
+  --glass-1: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  --glass-2: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(250, 250, 255, 0.8) 100%
+  );
+  --glass-edge: rgba(16, 19, 33, 0.07);
+  --glass-edge-strong: rgba(16, 19, 33, 0.13);
+
+  --glow-accent: 0 0 0 1px rgba(101, 66, 240, 0.16), 0 8px 24px -12px rgba(101, 66, 240, 0.4);
+  --shadow-float: 0 16px 40px -20px rgba(18, 22, 40, 0.28), 0 0 0 1px var(--glass-edge);
+
+}
+
+/* ------------------------------------------------------- ambient atmosphere */
+
+body {
+  background-image: none;
+  background-color: var(--bg);
+}
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* The pointer trail floats above page content, below dialogs and palettes. */
+.ghost-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: block;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.88;
+}
+
+@media (max-width: 600px) {
+  .ghost-cursor {
+    opacity: 0.68;
+  }
+}
+
+.ambient::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(760px 520px at 14% -6%, var(--ambient-a), transparent 66%),
+    radial-gradient(680px 460px at 92% 2%, var(--ambient-c), transparent 68%),
+    radial-gradient(900px 620px at 62% 108%, var(--ambient-b), transparent 70%);
+  animation: ambient-drift 34s var(--ease-in-out) infinite alternate;
+  will-change: transform;
+}
+
+/* Fine engineering grid, faded at the edges so it reads as depth not texture. */
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 110% 80% at 50% 0%, #000 35%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 110% 80% at 50% 0%, #000 35%, transparent 78%);
+  opacity: 0.9;
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(-1.6%, -1%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(1.8%, 1.4%, 0) scale(1.08);
+  }
+}
+
+/* Ambient particles. Fourteen spans, transform-only, no layout work. */
+.ambient-particles {
+  position: absolute;
+  inset: 0;
+}
+
+.ambient-particles i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--accent-hover);
+  opacity: 0;
+  animation: particle-rise linear infinite;
+  /* Deliberately NO will-change: 14 promoted layers cost 14 full-size GPU
+     textures to animate a 2px dot, which is a bad trade on integrated
+     graphics. The transform is cheap enough to animate without promotion. */
+}
+
+.ambient-particles i[data-cyan="true"] {
+  background: var(--cyan);
+}
+
+@keyframes particle-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  18% {
+    opacity: 0.5;
+  }
+  82% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 14px), -140px, 0);
+  }
+}
+
+/* Sits above the atmosphere, below the shell. */
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------------------------------------------------------------- surfaces */
+
+/* Simulated glass: no blur, so dozens of cards stay cheap. */
+.card {
+  background:
+    var(--glass-1),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-1) 92%, transparent), var(--surface-1));
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: none;
+}
+
+/* Hairline inner highlight along the top edge: the tell of real glass. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    var(--glass-edge-strong) 0%,
+    transparent 38%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Rotating light along the border, on hover only. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    rgba(124, 92, 255, 0.7) 34deg,
+    rgba(53, 208, 232, 0.55) 62deg,
+    transparent 108deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card:hover::after,
+.card[data-active="true"]::after {
+  opacity: 1;
+  animation: beam-sweep 3.6s linear infinite;
+}
+
+@keyframes beam-sweep {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  border-color: transparent;
+  box-shadow: var(--shadow-3), 0 0 34px -16px rgba(124, 92, 255, 0.7);
+}
+
+/* The console card is genuinely live, so it keeps a persistent glow. */
+.card[data-active="true"] {
+  border-color: rgba(124, 92, 255, 0.32);
+  box-shadow: var(--shadow-2), 0 0 32px -14px rgba(124, 92, 255, 0.6);
+}
+
+.card-head {
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+/* ---------------------------------------------------------------- controls */
+
+.btn {
+  background: var(--glass-1), var(--surface-2);
+  border-color: var(--glass-edge-strong);
+  border-radius: var(--r-sm);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--glass-2), var(--surface-3);
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.8);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn-primary {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 62%),
+    linear-gradient(135deg, var(--accent), #5b3ce0 58%, var(--blue));
+  border-color: rgba(160, 140, 255, 0.5);
+  box-shadow:
+    0 0 0 1px rgba(124, 92, 255, 0.25),
+    0 8px 22px -10px rgba(124, 92, 255, 0.85);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 62%),
+    linear-gradient(135deg, var(--accent-hover), #6a49ef 58%, #6a91ff);
+  box-shadow:
+    0 0 0 1px rgba(150, 130, 255, 0.45),
+    0 12px 30px -10px rgba(124, 92, 255, 0.95);
+}
+
+input,
+select,
+textarea {
+  background: var(--surface-inset);
+  border-color: var(--glass-edge-strong);
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--accent-soft),
+    0 0 22px -10px rgba(124, 92, 255, 0.9);
+  background: var(--surface-1);
+}
+
+/* Badges read as instruments rather than pills. */
+.badge {
+  border-color: var(--glass-edge-strong);
+  background: var(--surface-2);
+  letter-spacing: 0.045em;
+  font-weight: 620;
+}
+
+.badge[data-tone="accent"] {
+  box-shadow: 0 0 16px -8px rgba(124, 92, 255, 0.9);
+}
+
+.badge[data-tone="info"] {
+  box-shadow: 0 0 16px -8px rgba(53, 208, 232, 0.9);
+}
+
+.badge[data-tone="ok"] {
+  box-shadow: 0 0 16px -8px rgba(67, 214, 155, 0.85);
+}
+
+.badge[data-tone="danger"] {
+  box-shadow: 0 0 16px -8px rgba(242, 112, 138, 0.85);
+}
+
+/* ------------------------------------------------------------------- shell */
+
+.sidebar {
+  background:
+    linear-gradient(180deg, rgba(124, 92, 255, 0.055), transparent 42%),
+    color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
+  border-right: 1px solid var(--glass-edge);
+}
+
+.sidebar-head {
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.brand-mark {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 60%),
+    linear-gradient(140deg, var(--accent), #4b2fd0 62%, var(--blue));
+  box-shadow:
+    0 0 0 1px rgba(150, 130, 255, 0.5),
+    0 0 20px -6px rgba(124, 92, 255, 0.9);
+  overflow: hidden;
+}
+
+/* A slow specular pass across the brand mark. */
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 62%
+  );
+  animation: specular 7s var(--ease-in-out) infinite;
+  will-change: transform;
+}
+
+@keyframes specular {
+  0%,
+  62% {
+    transform: translate3d(-120%, -120%, 0);
+  }
+  100% {
+    transform: translate3d(120%, 120%, 0);
+  }
+}
+
+.nav-link {
+  border-radius: var(--r-sm);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-glide);
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.045);
+  transform: translateX(2px);
+}
+
+.nav-link[aria-current="page"] {
+  background:
+    linear-gradient(90deg, rgba(124, 92, 255, 0.2), rgba(124, 92, 255, 0.05) 62%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(124, 92, 255, 0.18);
+}
+
+/* Active rail: a luminous bar with a soft bloom. The show/hide mechanism
+   (scaleY) lives in layout.css; this only changes the material. */
+.nav-link::before {
+  width: 2px;
+  height: 18px;
+  margin-top: -9px;
+  background: linear-gradient(180deg, var(--cyan), var(--accent));
+  box-shadow: 0 0 10px 0 rgba(124, 92, 255, 0.9);
+}
+
+.nav-link[aria-current="page"] .nav-icon {
+  color: var(--accent-hover);
+  filter: drop-shadow(0 0 6px rgba(124, 92, 255, 0.8));
+}
+
+.nav-count {
+  background: linear-gradient(180deg, var(--accent), #5b3ce0);
+  color: #fff;
+  box-shadow: 0 0 12px -4px rgba(124, 92, 255, 0.95);
+}
+
+.nav-count[data-tone="warn"] {
+  background: linear-gradient(180deg, var(--warn), #b8842a);
+  color: #1a1204;
+}
+
+.sidebar-foot {
+  border-top: 1px solid var(--glass-edge);
+}
+
+.topbar {
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 640;
+  letter-spacing: -0.025em;
+}
+
+.palette-trigger {
+  background: var(--glass-1), var(--surface-inset);
+  border-color: var(--glass-edge-strong);
+}
+
+.palette-trigger:hover {
+  border-color: rgba(124, 92, 255, 0.45);
+  box-shadow: 0 0 20px -10px rgba(124, 92, 255, 0.9);
+}
+
+.conn[data-state="live"] {
+  box-shadow: 0 0 18px -8px rgba(67, 214, 155, 0.9);
+}
+
+/* Dialogs and palettes are the only real blurred surfaces besides the shell. */
+.dialog {
+  background: var(--glass-2), color-mix(in srgb, var(--surface-1) 88%, transparent);
+  backdrop-filter: blur(26px) saturate(1.3);
+  border: 1px solid var(--glass-edge-strong);
+  box-shadow: var(--shadow-3), 0 0 60px -30px rgba(124, 92, 255, 0.8);
+}
+
+.scrim {
+  background: rgba(3, 4, 9, 0.66);
+  backdrop-filter: blur(5px);
+}
+
+.menu {
+  background: var(--glass-2), color-mix(in srgb, var(--surface-1) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border-color: var(--glass-edge-strong);
+  box-shadow: var(--shadow-3), 0 0 40px -24px rgba(124, 92, 255, 0.7);
+}
+
+.tabbar {
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  border-top: 1px solid var(--glass-edge);
+}
+
+/* ------------------------------------------------------------------ charts */
+
+.metric {
+  position: relative;
+  overflow: hidden;
+}
+
+/* A faint spectral wash in the card corner, tinted by the metric's own tone.
+   This element is also a .card, so a bare ::before would replace the glass
+   hairline; stack both gradients instead of losing one. */
+.metric::before {
+  background:
+    linear-gradient(160deg, var(--glass-edge-strong) 0%, transparent 38%),
+    linear-gradient(160deg, color-mix(in srgb, currentColor 14%, transparent) 0%, transparent 46%);
+  background-clip: border-box;
+  opacity: 1;
+}
+
+.metric[data-tone="info"],
+.metric[data-tone="warn"],
+.metric[data-tone="danger"],
+.metric[data-tone="ok"] {
+  border-color: color-mix(in srgb, currentColor 22%, var(--glass-edge));
+}
+
+.metric-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, var(--text) 30%, color-mix(in srgb, var(--text) 62%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.meter {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.055);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+
+.meter-fill {
+  border-radius: var(--r-full);
+  box-shadow: 0 0 14px -2px currentColor;
+  transition: width var(--dur-4) var(--ease-out);
+}
+
+/* --------------------------------------------------------------- timelines */
+
+.timeline-node {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+.timeline-item {
+  animation: timeline-in var(--dur-4) var(--ease-out) backwards;
+}
+
+@keyframes timeline-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.list-item {
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.list-item:hover {
+  background: rgba(255, 255, 255, 0.032);
+}
+
+/* ------------------------------------------------------------- page enter */
+
+.enter {
+  animation: page-enter var(--dur-4) var(--ease-out);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.996);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Staggered reveal for grids. Children inherit a delay from their index. */
+.stagger > * {
+  animation: page-enter var(--dur-4) var(--ease-out) backwards;
+}
+
+.stagger > *:nth-child(1) { animation-delay: 40ms; }
+.stagger > *:nth-child(2) { animation-delay: 90ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 190ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 290ms; }
+.stagger > *:nth-child(7) { animation-delay: 320ms; }
+.stagger > *:nth-child(8) { animation-delay: 350ms; }
+
+/* ------------------------------------------------------------- boot splash */
+
+/* Timing is owned by BootSplash.tsx: it flips data-phase to "exit" at 620ms
+   and unmounts once the exit fade has run. The exit animation therefore has NO
+   delay of its own: a delay here would stack with the JS timer and the overlay
+   would be cut off part-way through its fade. */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(900px 700px at 50% 42%, #0b0d18, #04050a 68%);
+  pointer-events: none; /* never block the app underneath */
+}
+
+.boot[data-phase="exit"] {
+  animation: boot-out 420ms var(--ease-in-out) forwards;
+}
+
+.boot-mark {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(150deg, var(--accent), #3f24b8);
+  box-shadow:
+    0 0 0 1px rgba(170, 150, 255, 0.6),
+    0 0 64px -8px rgba(124, 92, 255, 0.95);
+  animation: boot-mark-in 620ms var(--ease-spring) backwards;
+}
+
+.boot-ring {
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 92, 255, 0.4);
+  border-top-color: var(--cyan);
+  animation: boot-ring-spin 1.5s linear infinite;
+}
+
+@keyframes boot-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.boot-word {
+  margin-top: 22px;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 620;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #d9dcf0;
+  animation: boot-fade 520ms var(--ease-out) 180ms backwards;
+}
+
+.boot-sub {
+  margin-top: 7px;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b7390;
+  animation: boot-fade 520ms var(--ease-out) 300ms backwards;
+}
+
+.boot-bar {
+  margin-top: 26px;
+  width: 190px;
+  height: 2px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.boot-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  animation: boot-progress 900ms var(--ease-out) forwards;
+}
+
+@keyframes boot-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes boot-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes boot-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes boot-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ------------------------------------------------------------ 3D response */
+
+.tilt {
+  transform-style: preserve-3d;
+}
+
+.tilt-inner {
+  transform: translateZ(0.01px);
+}
+
+/* ------------------------------------------------- reduced motion / motion off
+   Loops stop. State distinction survives, because it is carried by hue, border
+   weight, geometry and text as well as motion. */
+
+:root[data-motion="off"] .ambient::before,
+:root[data-motion="off"] .ambient-particles i,
+:root[data-motion="off"] .brand-mark::after,
+:root[data-motion="off"] .timeline-item,
+:root[data-motion="off"] .enter,
+:root[data-motion="off"] .stagger > *,
+:root[data-motion="off"] .boot-mark,
+:root[data-motion="off"] .boot-word,
+:root[data-motion="off"] .boot-sub,
+:root[data-motion="off"] .boot-bar i,
+:root[data-motion="off"] .card:hover::after,
+:root[data-motion="off"] .card[data-active="true"]::after,
+:root[data-motion="off"] .meter-fill {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient::before,
+  .ambient-particles i,
+  .brand-mark::after,
+  .timeline-item,
+  .enter,
+  .stagger > *,
+  .boot-mark,
+  .boot-word,
+  .boot-sub,
+  .boot-bar i,
+  .card:hover::after,
+  .card[data-active="true"]::after,
+  .meter-fill {
+    animation: none !important;
+  }
+
+  /* The splash becomes a single quick fade so it never reads as frozen. */
+  .boot[data-phase="exit"] {
+    animation: boot-out 140ms linear forwards;
+  }
+
+  .tilt {
+    transform: none !important;
+  }
+}

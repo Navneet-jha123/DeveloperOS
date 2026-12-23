@@ -1,0 +1,24 @@
+# Line endings.
+#
+# The repository lives inside Dropbox and is edited on Windows, so drift between
+# machines is a real risk. Everything is stored and checked out as LF, which is
+# what the existing tree already uses; this file only prevents future drift.
+#
+# Note: the PowerShell scripts here are LF and have been running that way, so
+# they are deliberately not forced to CRLF. Changing that would rewrite working
+# files on every checkout for no benefit.
+* text=auto eol=lf
+
+# Binaries must never be normalised.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.db binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+
+# Keep generated lockfiles exactly as written.
+package-lock.json text eol=lf

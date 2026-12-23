@@ -1,0 +1,195 @@
+/* ==========================================================================
+   Design tokens
+   Two themes, one token set. Everything downstream reads these variables, so a
+   theme switch is a single attribute change on <html>.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: neutral charcoal with a faint violet bias, not pure grey. */
+  --bg: #05060a;
+  --bg-elevated: #080a10;
+  --surface-1: #0c0e15;
+  --surface-2: #11141d;
+  --surface-3: #171b26;
+  --surface-inset: #07080d;
+
+  --border: #1b2030;
+  --border-strong: #2a3147;
+  --border-accent: rgba(124, 92, 255, 0.42);
+
+  /* Text */
+  --text: #eef0f7;
+  --text-soft: #c6cadb;
+  --muted: #8d92ab;
+  --faint: #666c85;
+
+  /* Accent: electric violet */
+  --accent: #7c5cff;
+  --accent-hover: #9078ff;
+  --accent-press: #6a49ef;
+  --accent-soft: rgba(124, 92, 255, 0.13);
+  --accent-softer: rgba(124, 92, 255, 0.07);
+  --on-accent: #ffffff;
+
+  /* Secondary: cyan, used for informational/live state */
+  --cyan: #35d0e8;
+  --cyan-soft: rgba(53, 208, 232, 0.13);
+
+  /* Status. Always paired with a label and a shape, never colour alone. */
+  --ok: #43d69b;
+  --ok-soft: rgba(67, 214, 155, 0.13);
+  --warn: #e8b455;
+  --warn-soft: rgba(232, 180, 85, 0.13);
+  --danger: #f2708a;
+  --danger-soft: rgba(242, 112, 138, 0.13);
+  --idle: #78809a;
+  --idle-soft: rgba(120, 128, 154, 0.12);
+
+  /* Spacing scale, 4px base */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 56px;
+  --sp-10: 72px;
+
+  /* Radii */
+  --r-xs: 5px;
+  --r-sm: 7px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-full: 999px;
+
+  /* Elevation: low-opacity, offset, no coloured glow */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 8px 24px -8px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 32px 80px -24px rgba(0, 0, 0, 0.9), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+
+  /* Type */
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "Segoe UI Variable Display", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono:
+    ui-monospace, "Cascadia Code", "Cascadia Mono", "SF Mono", Consolas,
+    "Liberation Mono", monospace;
+
+  --fs-2xs: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-md: 13.5px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+  --fs-2xl: 23px;
+  --fs-3xl: 31px;
+
+  /* Motion */
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --dur-4: 240ms;
+  --dur-5: 240ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ease-glide: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Layout */
+  --sidebar-w: 244px;
+  --sidebar-w-collapsed: 68px;
+  --topbar-h: 60px;
+  --content-max: 1440px;
+
+  /* Ambient background: two static radial layers, no animation */
+  --ambient-a: rgba(124, 92, 255, 0.16);
+  --ambient-b: rgba(53, 208, 232, 0.1);
+  --ambient-c: rgba(77, 124, 255, 0.11);
+  --grid-line: rgba(180, 190, 255, 0.035);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f5f5f8;
+  --bg-elevated: #fbfbfd;
+  --surface-1: #ffffff;
+  --surface-2: #f7f7fa;
+  --surface-3: #eeeef3;
+  --surface-inset: #f2f2f6;
+
+  --border: #e0e1e8;
+  --border-strong: #c9cbd6;
+  --border-accent: rgba(107, 74, 240, 0.38);
+
+  --text: #15161b;
+  --text-soft: #3c3f4a;
+  --muted: #5f6270;
+  --faint: #858896;
+
+  --accent: #6742f0;
+  --accent-hover: #5631e0;
+  --accent-press: #4a28c9;
+  --accent-soft: rgba(103, 66, 240, 0.1);
+  --accent-softer: rgba(103, 66, 240, 0.05);
+  --on-accent: #ffffff;
+
+  --cyan: #0f9cb4;
+  --cyan-soft: rgba(15, 156, 180, 0.11);
+
+  --ok: #1a8f5e;
+  --ok-soft: rgba(26, 143, 94, 0.11);
+  --warn: #9a6f0c;
+  --warn-soft: rgba(154, 111, 12, 0.11);
+  --danger: #c93a3a;
+  --danger-soft: rgba(201, 58, 58, 0.1);
+  --idle: #6b7383;
+  --idle-soft: rgba(107, 115, 131, 0.1);
+
+  --shadow-1: 0 1px 2px rgba(18, 20, 30, 0.07);
+  --shadow-2: 0 4px 14px rgba(18, 20, 30, 0.08);
+  --shadow-3: 0 18px 44px rgba(18, 20, 30, 0.14);
+
+  --ambient-a: rgba(103, 66, 240, 0.07);
+  --ambient-b: rgba(15, 156, 180, 0.05);
+  --ambient-c: rgba(47, 95, 224, 0.09);
+  --grid-line: rgba(20, 22, 30, 0.028);
+}
+
+/* Compact density is opt-in from Settings; it trims vertical rhythm. */
+:root[data-density="compact"] {
+  --sp-5: 16px;
+  --sp-6: 19px;
+  --sp-7: 25px;
+  --sp-8: 31px;
+}
+
+/* Motion off: honoured from the OS or toggled in Settings. Durations collapse
+   to 1ms so nothing is skipped functionally, only in time. */
+:root[data-motion="off"] {
+  --dur-1: 1ms;
+  --dur-2: 1ms;
+  --dur-3: 1ms;
+  --dur-4: 1ms;
+  --dur-5: 1ms;
+}
+
+/* The OS preference always wins: the in-app toggle can only reduce motion
+   further, never restore it against the user's system setting. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+    --dur-4: 1ms;
+    --dur-5: 1ms;
+  }
+}

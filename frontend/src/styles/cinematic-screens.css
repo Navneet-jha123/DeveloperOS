@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Screen refinements
+   --------------------------------------------------------------------------
+   Loaded last, so it wins the cascade.
+
+   Discipline: this file contains ONLY what does not already exist. Every
+   structural class (.timeline-item, .console, .approval, .settings-grid, …)
+   already has a working layout in screens.css — re-declaring it here would
+   silently overwrite grid/flex definitions and break the DOM alignment the
+   pages rely on. So: new elements only, plus purely visual refinements.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- page band */
+
+.workflow-draft-step {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-inset);
+}
+
+/* The context strip shared by every screen. One leading rule, one line of
+   orientation, optional live chips and actions. Intentionally flat: it is
+   chrome, not a card, so it must not compete with the content below it. */
+.page-band {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  padding: var(--sp-2) 0 var(--sp-1) var(--sp-4);
+}
+
+.page-band-rail {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: var(--r-full);
+  background: linear-gradient(180deg, var(--accent), transparent 92%);
+  opacity: 0.7;
+}
+
+.page-band[data-tone="ok"] .page-band-rail {
+  background: linear-gradient(180deg, var(--ok), transparent 92%);
+}
+.page-band[data-tone="warn"] .page-band-rail {
+  background: linear-gradient(180deg, var(--warn), transparent 92%);
+}
+.page-band[data-tone="danger"] .page-band-rail {
+  background: linear-gradient(180deg, var(--danger), transparent 92%);
+}
+.page-band[data-tone="info"] .page-band-rail {
+  background: linear-gradient(180deg, var(--cyan), transparent 92%);
+}
+
+.page-band-text {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.page-band-summary {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--text-soft);
+  max-width: 78ch;
+}
+
+.page-band-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+
+.page-band-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .page-band {
+    padding-left: var(--sp-3);
+  }
+}
+
+/* ------------------------------------------------------------------- hero */
+
+.hero {
+  padding: var(--sp-6) var(--sp-7);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--glass-edge);
+  background:
+    radial-gradient(720px 340px at 84% 8%, rgba(124, 92, 255, 0.17), transparent 68%),
+    radial-gradient(560px 300px at 4% 100%, rgba(53, 208, 232, 0.09), transparent 70%),
+    var(--glass-1),
+    var(--surface-1);
+  box-shadow: var(--shadow-3), inset 0 1px 0 var(--glass-edge);
+}
+
+/* A single hairline of light along the top edge. */
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(124, 92, 255, 0.8), transparent);
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-size: clamp(22px, 2.5vw, 31px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  max-width: 22ch;
+}
+
+.hero p {
+  margin-top: var(--sp-3);
+  max-width: 54ch;
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+
+/* The core needs room beside the copy; give the flex row a real column. */
+.hero .aicore {
+  min-width: 260px;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: var(--sp-5);
+  }
+}
+
+/* ------------------------------------------------------- new hero elements */
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 620;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-eyebrow-line {
+  width: 26px;
+  height: 1px;
+  flex: none;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.hero-status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: 0 var(--sp-1);
+}
+
+/* ------------------------------------------------------------- auth screen */
+
+.auth-core {
+  display: grid;
+  place-items: center;
+  margin: var(--sp-4) 0 var(--sp-4);
+}
+
+.auth-core .aicore-stage {
+  width: 180px;
+  height: 180px;
+}
+
+.auth-core .aicore-core {
+  width: 52px;
+  height: 52px;
+}
+
+.auth-core .aicore-state {
+  font-size: var(--fs-2xs);
+}
+
+.auth-core .aicore-detail {
+  max-width: 36ch;
+}
+
+/* The aside is a real glass column, not a flat slab. */
+.auth-aside {
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--glass-edge);
+  background:
+    radial-gradient(620px 420px at 20% 0%, rgba(124, 92, 255, 0.2), transparent 68%),
+    radial-gradient(520px 380px at 90% 100%, rgba(53, 208, 232, 0.1), transparent 70%),
+    color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+}
+
+.auth-brand {
+  font-family: var(--font-display);
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+
+.auth-pitch h1 {
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.auth-card {
+  background: var(--glass-2), color-mix(in srgb, var(--surface-1) 90%, transparent);
+  border: 1px solid var(--glass-edge-strong);
+  box-shadow: var(--shadow-3), 0 0 70px -40px rgba(124, 92, 255, 0.9);
+}
+
+.auth-card h2 {
+  font-family: var(--font-display);
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+
+/* ----------------------------------------------------------- sidebar core */
+
+.sidebar-core {
+  flex: none;
+  padding: var(--sp-2) var(--sp-2);
+  border-top: 1px solid var(--glass-edge);
+  display: grid;
+  place-items: center;
+}
+
+/* ------------------------------------------------------------ nav rail glow
+   The original hides the rail with scaleY(0) and reveals it on the active
+   item. Keep that mechanism intact — only the material changes. */
+
+.nav-link::before {
+  width: 2px;
+  height: 18px;
+  margin-top: -9px;
+  background: linear-gradient(180deg, var(--cyan), var(--accent));
+  box-shadow: 0 0 10px 0 rgba(124, 92, 255, 0.75);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.nav-link[aria-current="page"]::before {
+  transform: scaleY(1);
+}
+
+/* -------------------------------------------------------- console scan line
+   Only while the console is genuinely live (0/1 from real data). */
+
+.console {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(520px 260px at 88% -10%, rgba(124, 92, 255, 0.12), transparent 70%),
+    #05070c;
+  border: 1px solid var(--glass-edge);
+}
+
+.console-head {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.console-foot {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.console-output {
+  color: #b9c2e0;
+}
+
+.console[data-live="true"] {
+  border-color: rgba(124, 92, 255, 0.3);
+  box-shadow: var(--shadow-2), 0 0 40px -18px rgba(124, 92, 255, 0.7);
+}
+
+.console[data-live="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(124, 92, 255, 0.05) 46%,
+    transparent 62%
+  );
+  animation: console-scan 4.6s var(--ease-in-out) infinite;
+}
+
+@keyframes console-scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* ------------------------------------------------------ topbar system readout
+   A compact instrument panel: schema, latency-free counts, agent capacity.
+   Everything here is read from the store; nothing is decorative. */
+
+.sysbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-3);
+  height: 30px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-full);
+  background: var(--surface-inset);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sysbar-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sysbar-key {
+  color: var(--faint);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sysbar-value {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.sysbar-sep {
+  width: 1px;
+  height: 11px;
+  background: var(--glass-edge-strong);
+}
+
+@media (max-width: 1180px) {
+  .sysbar {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------- motion kill switches */
+
+:root[data-motion="off"] .console[data-live="true"]::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console[data-live="true"]::after {
+    animation: none !important;
+  }
+}

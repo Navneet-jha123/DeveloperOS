@@ -1,0 +1,7 @@
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+# Direct dependency of the OpenCode adapter (app/opencode/adapter.py).
+# Nothing else in the dependency tree pulls it in, so it is pinned here.
+httpx==0.29.0
